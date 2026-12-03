@@ -8,6 +8,7 @@ public class Player : MonoBehaviour
     [SerializeField] private float playerSpeed;
     [SerializeField] private GameManager gameManager;
     [SerializeField] private AudioClip bulletSound;
+    [SerializeField] private GameObject loseText;
     public AudioClip powerupSound;
     public AudioClip powerdownSound;
     private float horizontalInput;
@@ -24,10 +25,13 @@ public class Player : MonoBehaviour
     public int lives;
 
     private bool isShielded;
+    private bool hasTripleShot;
 
     void Start()
     {
         gameManager = GameObject.Find("GameManager").GetComponent<GameManager>();
+        loseText = GameObject.Find("LoseText");
+        loseText.SetActive(false);
         lives = 3;
         gameManager.ChangeLivesText(lives);
     }
@@ -43,8 +47,18 @@ public class Player : MonoBehaviour
     {
         if(Input.GetKeyDown(KeyCode.Space))
         {
+            if(!hasTripleShot)
+            {
             Instantiate(bulletPrefab, transform.position + new Vector3(0, 0.5f, 0), Quaternion.identity);
             gameManager.PlaySound(bulletSound, 0.5f);
+            }
+            else
+            {
+                Instantiate(bulletPrefab, transform.position + new Vector3(0, 0.5f, 0), Quaternion.identity);
+                Instantiate(bulletPrefab, transform.position + new Vector3(-0.5f, 0.5f, 0), Quaternion.identity);
+                Instantiate(bulletPrefab, transform.position + new Vector3(0.5f, 0.5f, 0), Quaternion.identity);
+                gameManager.PlaySound(bulletSound, 0.75f);
+            }
         }
     }
 
@@ -76,6 +90,8 @@ public class Player : MonoBehaviour
         if (lives == 0)
         {
             Instantiate(explosionPrefab, transform.position, Quaternion.identity);
+            loseText.SetActive(true);
+            gameManager.BackToMenu();
             Destroy(this.gameObject);
         }
         }
@@ -99,6 +115,19 @@ public class Player : MonoBehaviour
             shield.SetActive(true);
             isShielded = true;
         }
+        else if(whatDidIHit.tag == "Powerup2")
+        {
+            Destroy(whatDidIHit.gameObject);
+            gameManager.PlaySound(powerupSound, 0.5f);
+            gameManager.ManagePowerupText(5);
+            hasTripleShot = true;
+            Invoke("EndTripleShot", 10f);
+        }
+    }
+    private void EndTripleShot()
+    {
+        hasTripleShot = false;
+        gameManager.ManagePowerupText(0);
     }
 }
 

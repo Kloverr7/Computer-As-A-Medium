@@ -5,7 +5,7 @@ using UnityEngine;
 public class Cloud : MonoBehaviour
 {
 
-    private float speed;
+    private float speed = 0.3f;
 
     private GameManager gameManager;
 

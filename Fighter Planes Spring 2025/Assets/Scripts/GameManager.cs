@@ -3,10 +3,11 @@ using System.Collections.Generic;
 using UnityEngine;
 using UnityEngine.UI;
 using TMPro;
+using UnityEngine.SceneManagement;
 
 public class GameManager : MonoBehaviour
 {
-
+    private Scorekeeper Scorekeeper;
     public GameObject enemyOnePrefab;
     public GameObject enemyTwoPrefab;
     public GameObject coinPrefab;
@@ -19,7 +20,7 @@ public class GameManager : MonoBehaviour
 
     public TextMeshProUGUI livesText;
 
-    public GameObject powerupPrefab;
+    public GameObject[] powerupPrefabs;
     public TextMeshProUGUI powerupText;
 
     public float horizontalScreenSize;
@@ -40,6 +41,7 @@ public class GameManager : MonoBehaviour
         InvokeRepeating("CreateCoin", 1, 5);
         StartCoroutine(SpawnPowerup());
         powerupText.text = "No powerups yet!";
+        Scorekeeper = GameObject.Find("ScoreKeeper").GetComponent<Scorekeeper>();
     }
 
    // Update is called once per frame
@@ -87,15 +89,16 @@ void Update()
 
     IEnumerator SpawnPowerup()
     {
-        float spawnTime = Random.Range(3, 5);
+        float spawnTime = Random.Range(10, 15);
         yield return new WaitForSeconds(spawnTime);
-        CreatePowerup();
+        int num = Random.Range(0, 2);
+        CreatePowerup(num);
         StartCoroutine(SpawnPowerup());
     }
 
-    void CreatePowerup()
+    void CreatePowerup(int num)
     {
-        Instantiate(powerupPrefab, new Vector3(Random.Range(-horizontalScreenSize * 0.8f, horizontalScreenSize * 0.8f), verticalScreenSize, 0), Quaternion.identity);
+        Instantiate(powerupPrefabs[num], new Vector3(Random.Range(-horizontalScreenSize * 0.8f, horizontalScreenSize * 0.8f), verticalScreenSize, 0), Quaternion.identity);
     }
 
 
@@ -109,10 +112,22 @@ void Update()
             case 4:
                 powerupText.text = "Shield!";
                 break;
+            case 5:
+                powerupText.text = "Triple Shot";
+                break;
             default:
                 powerupText.text = "No powerups yet!";
                 break;
         }
+    }
+    public void BackToMenu()
+    {
+        Scorekeeper.UpdateHighScore(score);
+        Invoke("SwitchScenes", 4f);
+    }
+    public void SwitchScenes()
+    {
+        SceneManager.LoadScene("Menu");
     }
 
 }
